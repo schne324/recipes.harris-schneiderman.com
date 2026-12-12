@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import ForkNotice from '../components/ForkNotice.astro';
+import { GUIDE_URL } from '../lib/site';
 import frauncesUrl from '../assets/fonts/fraunces-soft.woff2?url';
 import interUrl from '../assets/fonts/inter.woff2?url';
 
@@ -50,6 +52,8 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.pn
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        // One-time "make your own" notice (see ForkNotice.astro)
+        if (!localStorage.getItem('fork-notice-seen')) document.documentElement.dataset.forkNotice = '1';
       } catch {}
     </script>
     <noscript><style>.needs-js { display: none !important; }</style></noscript>
@@ -74,6 +78,8 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.pn
       </nav>
     </header>
 
+    <ForkNotice />
+
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />
     </main>
@@ -81,6 +87,9 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.pn
     <footer class="mx-auto mt-24 w-full max-w-7xl px-5 pb-10 text-sm text-muted sm:px-8">
       <div class="border-t-2 border-ink pt-6">
         <p>Recipes I actually cook, by Harris Schneiderman. Made with care for every keyboard and screen reader.</p>
+        <p class="mt-2">
+          <a href={GUIDE_URL} class="font-semibold">Make your own recipe site</a>. This site is open source under the MIT license.
+        </p>
       </div>
     </footer>
   </body>

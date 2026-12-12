@@ -43,6 +43,7 @@ These are the only places with my name or URL in them:
 | `public/favicon.svg` | the tab icon |
 | `public/_redirects` | **delete its contents.** They redirect my old site's URLs. |
 | `package.json` | `name` |
+| `src/lib/site.ts` + `src/components/ForkNotice.astro` | the "make your own" notice and footer link. Point them at your fork or remove them. |
 
 Colors and fonts live in `src/styles/global.css` (the `:root` tokens). If you change colors, run `npm test`: it checks every text/background pair still meets WCAG contrast in light and dark.
 

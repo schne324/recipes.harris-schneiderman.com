@@ -1,0 +1,50 @@
+---
+/**
+ * One-time "make your own" notice. Shown on a visitor's first page view only:
+ * the inline script in BaseLayout's <head> sets html[data-fork-notice] before paint
+ * (no flash, no layout shift later), and this script records that it was seen.
+ * Hidden without JS; the footer link is always there.
+ */
+import { GUIDE_URL } from '../lib/site';
+---
+
+<aside aria-label="Make your own recipe site" class="fork-notice mx-auto mt-4 w-full max-w-7xl px-5 sm:px-8">
+  <div class="flex items-center gap-3 rounded-card bg-surface py-2 pr-2 pl-5 text-sm">
+    <p class="flex-1 py-1.5">
+      This site is open source.{' '}<a href={GUIDE_URL} class="font-semibold">Make your own for your recipes</a>.
+    </p>
+    <button
+      type="button"
+      data-fork-dismiss
+      class="flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-ink"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+      <span class="sr-only">Dismiss</span>
+    </button>
+  </div>
+</aside>
+
+<style>
+  .fork-notice {
+    display: none;
+  }
+  :global(html[data-fork-notice]) .fork-notice {
+    display: block;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  if (root.dataset.forkNotice) {
+    try {
+      localStorage.setItem('fork-notice-seen', '1');
+    } catch {}
+    document.querySelector('[data-fork-dismiss]')?.addEventListener('click', () => {
+      delete root.dataset.forkNotice;
+      // The button is gone: put focus somewhere sensible rather than on <body>.
+      document.getElementById('main')?.focus();
+    });
+  }
+</script>

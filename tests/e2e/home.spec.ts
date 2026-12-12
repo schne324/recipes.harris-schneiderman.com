@@ -67,3 +67,22 @@ test('recipe hero color block is not collapsed', async ({ page }) => {
   const hero = page.locator('header [class*="tone-"]').first();
   expect((await hero.boundingBox())!.height).toBeGreaterThan(150);
 });
+
+test('make-your-own notice shows once, dismisses by keyboard, and the footer link stays', async ({ page }) => {
+  const notice = page.getByRole('complementary', { name: 'Make your own recipe site' });
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('link', { name: 'Make your own for your recipes' })).toHaveAttribute('href', /MAKE-YOUR-OWN\.md$/);
+  await notice.getByRole('button', { name: 'Dismiss' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(notice).toBeHidden();
+  await expect(page.locator('main')).toBeFocused();
+  // Already seen: not shown on the next page, even without dismissing.
+  await page.goto('/about/');
+  await expect(page.getByRole('complementary', { name: 'Make your own recipe site' })).toBeHidden();
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Make your own recipe site' })).toBeVisible();
+});
+
+test('notice is not shown again after a reload without dismissing', async ({ page }) => {
+  await page.reload();
+  await expect(page.getByRole('complementary', { name: 'Make your own recipe site' })).toBeHidden();
+});
