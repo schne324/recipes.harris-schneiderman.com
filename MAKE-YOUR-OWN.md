@@ -67,7 +67,7 @@ If you have a pile of recipes, let a coding assistant migrate them. Start Claude
 
 The validator is your safety net. `npm run build` refuses to build if any recipe has a typo'd field, a bad duration, or a photo with no alt text, and its error message says exactly which file and field to fix.
 
-**About the tests:** the unit and end-to-end tests use the sample recipes, especially the ribs, carbonara and chili meatballs. When you remove those, point the tests at your own recipes (step 5 of the prompt does this) or delete the recipe-specific cases. Keep `tests/e2e/a11y.spec.ts`, which runs axe on every page template.
+**About the tests:** the unit and end-to-end tests use the sample recipes, especially the ribs and carbonara. When you remove those, point the tests at your own recipes (step 5 of the prompt does this) or delete the recipe-specific cases. Keep `tests/e2e/a11y.spec.ts`, which runs axe on every page template.
 
 ## 4. Deploy on Netlify
 

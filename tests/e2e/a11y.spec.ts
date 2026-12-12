@@ -15,7 +15,6 @@ const PAGES: { name: string; path: string; setup?: (page: Page) => Promise<void>
   { name: 'home, no results', path: '/?q=zzzzzz', setup: async (p) => void (await expect(p.getByText('No recipes match.')).toBeVisible()) },
   { name: 'recipe with photo', path: '/recipes/nonnas-carbonara/' },
   { name: 'recipe without photo, timers, doneness', path: '/recipes/st-louis-ribs-breville/' },
-  { name: 'recipe with ingredient groups', path: '/recipes/chili-meatballs/' },
   {
     name: 'recipe, scaled + timer running + checked',
     path: '/recipes/st-louis-ribs-breville/',
@@ -68,7 +67,7 @@ test('no horizontal scroll at 320px (WCAG 1.4.10 reflow)', async ({ page }) => {
 });
 
 test('one h1 per page and no skipped heading levels', async ({ page }) => {
-  for (const path of ['/', '/recipes/st-louis-ribs-breville/', '/recipes/chili-meatballs/', '/about/', '/nope/']) {
+  for (const path of ['/', '/recipes/st-louis-ribs-breville/', '/recipes/chili/', '/about/', '/nope/']) {
     await page.goto(path);
     const levels = await page.$$eval('h1, h2, h3, h4, h5, h6', (hs) =>
       hs.filter((h) => !h.closest('dialog:not([open])')).map((h) => Number(h.tagName[1])),
