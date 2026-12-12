@@ -2,6 +2,8 @@
 
 Personal recipe site. Static [Astro](https://astro.build) with small React islands, deployed on Netlify. The design and the decisions behind it are in [DESIGN.md](DESIGN.md).
 
+**Want your own?** [MAKE-YOUR-OWN.md](MAKE-YOUR-OWN.md) covers forking it, seeding your recipes (with a ready-made prompt for a coding assistant) and deploying on Netlify.
+
 ## Adding a recipe
 
 ```bash
