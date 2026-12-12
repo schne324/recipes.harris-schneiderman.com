@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import frauncesUrl from '../assets/fonts/fraunces-soft.woff2?url';
+import interUrl from '../assets/fonts/inter.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Absolute or root-relative OG image URL */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { title, description, ogImage, ogType = 'website', noindex = false } = Astro.props;
+const SITE_NAME = 'Harris Cooks';
+const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16110d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Apply saved theme before first paint (no flash) -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <noscript><style>.needs-js { display: none !important; }</style></noscript>
+    <slot name="head" />
+  </head>
+  <body class="flex flex-col antialiased">
+    <a
+      href="#main"
+      class="sr-only-focusable fixed top-3 left-3 z-50 rounded-control bg-ink px-4 py-3 font-semibold text-bg no-underline"
+    >Skip to content</a>
+
+    <header class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-5 sm:px-8">
+      <a href="/" class="display text-2xl text-ink no-underline sm:text-[2rem]" aria-label="Harris Cooks, home">
+        <span aria-hidden="true">Harris Cooks<span class="text-accent">.</span></span>
+      </a>
+      <nav aria-label="Site" class="flex flex-wrap items-center gap-1 sm:gap-4">
+        <ul class="flex items-center gap-1" role="list">
+          <li><a href="/" class="inline-flex min-h-11 items-center rounded-full px-2 font-semibold sm:px-3 text-ink no-underline hover:underline" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Recipes</a></li>
+          <li><a href="/about/" class="inline-flex min-h-11 items-center rounded-full px-2 font-semibold sm:px-3 text-ink no-underline hover:underline" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a></li>
+        </ul>
+        <ThemeToggle />
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+
+    <footer class="mx-auto mt-24 w-full max-w-7xl px-5 pb-10 text-sm text-muted sm:px-8">
+      <div class="border-t-2 border-ink pt-6">
+        <p>Recipes I actually cook, by Harris Schneiderman. Made with care for every keyboard and screen reader.</p>
+      </div>
+    </footer>
+  </body>
+</html>

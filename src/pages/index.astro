@@ -1,0 +1,72 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RecipeBrowser, { type CardData } from '../components/RecipeBrowser';
+import { FACETS } from '../content/facets';
+import { blockFor, getRecipes, titleMap, toView } from '../lib/recipes';
+
+const entries = await getRecipes();
+const titles = titleMap(entries);
+
+const cards: CardData[] = await Promise.all(
+  entries.map(async (entry) => {
+    const v = toView(entry, titles);
+    const d = entry.data;
+    let image: CardData['image'];
+    if (d.image) {
+      const widths = [400, 640, 960];
+      const imgs = await Promise.all(
+        widths.map((w) => getImage({ src: d.image!.src, width: w, height: Math.round((w * 3) / 4), fit: 'cover', format: 'webp' })),
+      );
+      image = {
+        src: imgs[1].src,
+        srcset: imgs.map((img, i) => `${img.src} ${widths[i]}w`).join(', '),
+        width: 640,
+        height: 480,
+        alt: d.image.alt,
+      };
+    }
+    const ingredients = v.ingredients.flatMap((g) => g.items.map((i) => i.item));
+    return {
+      slug: entry.id,
+      title: d.title,
+      subtitle: d.subtitle,
+      description: d.description,
+      total: { text: v.time.total.text, spoken: v.time.total.spoken, minSeconds: v.time.totalRange.min },
+      courseLabel: v.labels.course,
+      facets: {
+        course: [d.course],
+        cuisine: d.cuisine ? [d.cuisine] : [],
+        protein: d.protein ?? [],
+        equipment: d.equipment ?? [],
+      },
+      search: [
+        d.title,
+        d.subtitle,
+        d.description,
+        ...ingredients,
+        ...(d.keywords ?? []),
+        FACETS.course.values[d.course],
+        d.cuisine && FACETS.cuisine.values[d.cuisine],
+        ...v.labels.protein,
+        ...v.labels.equipment,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase(),
+      added: d.added,
+      block: blockFor(entry.id),
+      image,
+    };
+  }),
+);
+---
+
+<BaseLayout title="Harris Cooks" description="A personal cookbook: the recipes I actually make, with timers, a serving scaler and a cook mode.">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <h1 class="display mt-10 mb-8 max-w-[14ch] text-display sm:mt-16">
+      Recipes I actually make<span class="text-accent">.</span>
+    </h1>
+    <RecipeBrowser client:idle cards={cards} />
+  </div>
+</BaseLayout>

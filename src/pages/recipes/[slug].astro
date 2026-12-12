@@ -1,0 +1,98 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeBody from '../../components/recipe/RecipeBody';
+import { blockFor, getRecipes, titleMap, toView, type RecipeEntry } from '../../lib/recipes';
+import { jsonLdString, recipeJsonLd } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const entries = await getRecipes();
+  const titles = titleMap(entries);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, titles } }));
+}
+
+interface Props {
+  entry: RecipeEntry;
+  titles: Record<string, string>;
+}
+
+const { entry, titles } = Astro.props;
+const view = toView(entry, titles);
+const { image } = entry.data;
+const url = new URL(`/recipes/${entry.id}/`, Astro.site).href;
+
+// JSON-LD + OG images: Google recommends 16:9, 4:3 and 1:1 crops.
+let images: string[] = [];
+let ogImage: string | undefined;
+if (image) {
+  const crops = await Promise.all(
+    [
+      [1200, 675],
+      [1200, 900],
+      [1200, 1200],
+    ].map(([w, h]) => getImage({ src: image.src, width: w, height: h, fit: 'cover', format: 'jpg' })),
+  );
+  images = crops.map((c) => new URL(c.src, Astro.site).href);
+  ogImage = crops[0].src;
+}
+const jsonLd = recipeJsonLd(view, { url, images, keywords: entry.data.keywords });
+const block = blockFor(entry.id);
+const notesHtml = entry.rendered?.html?.trim() || undefined;
+const eyebrow = [view.labels.course, view.labels.cuisine, ...view.labels.protein].filter(Boolean);
+---
+
+<BaseLayout title={view.title} description={view.description} ogImage={ogImage} ogType="article">
+  <script type="application/ld+json" slot="head" set:html={jsonLdString(jsonLd)} />
+
+  <nav aria-label="Breadcrumb" class="mx-auto mt-6 max-w-7xl px-5 sm:px-8">
+    <ol role="list" class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+      <li><a href="/">All recipes</a></li>
+      <li aria-current="page" class="flex items-center gap-2 text-muted">
+        <span aria-hidden="true">/</span>{view.title}
+      </li>
+    </ol>
+  </nav>
+
+  <header class="mx-auto mt-4 max-w-7xl px-5 sm:px-8">
+    <div
+      class:list={[
+        'grid overflow-hidden rounded-card',
+        image ? 'md:grid-cols-[1.15fr_1fr]' : '',
+        `tone-${block}`,
+      ]}
+    >
+      <div class="flex flex-col justify-end gap-4 p-6 sm:p-10">
+        <p class="eyebrow">{eyebrow.join(' · ')}</p>
+        <h1 class="display text-display break-words hyphens-auto">{view.title}</h1>
+        {view.subtitle && <p class="font-display text-xl font-semibold sm:text-2xl">{view.subtitle}</p>}
+        <p class="max-w-[52ch] text-lg">{view.description}</p>
+        {
+          view.labels.equipment.length > 0 && (
+            <p class="text-sm font-semibold">
+              <span class="eyebrow">Equipment: </span>
+              {view.labels.equipment.join(', ')}
+            </p>
+          )
+        }
+      </div>
+      {
+        image && (
+          <Picture
+            src={image.src}
+            alt={image.decorative ? '' : image.alt}
+            formats={['avif', 'webp']}
+            widths={[480, 800, 1200, 1600]}
+            sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/3] h-full w-full object-cover md:aspect-auto"
+          />
+        )
+      }
+    </div>
+  </header>
+
+  <div class="mt-6">
+    <RecipeBody client:idle recipe={view} notesHtml={notesHtml} />
+  </div>
+</BaseLayout>

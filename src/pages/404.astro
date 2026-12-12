@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" description="That page doesn't exist." noindex>
+  <div class="mx-auto max-w-3xl px-5 sm:px-8">
+    <h1 class="display mt-10 text-display sm:mt-16">Not found<span class="text-accent">.</span></h1>
+    <p class="mt-6 text-lg">That page doesn't exist. It may have moved when this site was rebuilt.</p>
+    <search class="mt-8 block">
+      <form action="/" method="get" class="flex flex-wrap items-end gap-3">
+        <div class="min-w-0 flex-1">
+          <label for="q404" class="mb-2 block text-lg font-bold">Search recipes</label>
+          <input id="q404" name="q" type="search" class="h-14 w-full rounded-full border-2 border-border bg-raised px-5 text-lg" />
+        </div>
+        <button type="submit" class="inline-flex h-14 items-center rounded-full bg-accent px-6 text-lg font-bold text-accent-ink">Search</button>
+      </form>
+    </search>
+    <p class="mt-8"><a href="/" class="font-semibold">Browse all recipes</a></p>
+  </div>
+</BaseLayout>

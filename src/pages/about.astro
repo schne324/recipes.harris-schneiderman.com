@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About" description="About this cookbook: what it is, and how it's built to work for everyone.">
+  <article class="mx-auto max-w-[68ch] px-5 sm:px-8">
+    <h1 class="display mt-10 text-display sm:mt-16">About<span class="text-accent">.</span></h1>
+    <div class="mt-8 space-y-5 text-lg">
+      <p>
+        This is my personal cookbook: the recipes I come back to, written the way I actually cook them. Where doneness
+        matters more than the clock, recipes say what “done” looks, feels and reads like.
+      </p>
+      <h2 class="pt-4 text-2xl font-extrabold">Using a recipe</h2>
+      <ul class="list-disc space-y-2 pl-6 marker:text-accent">
+        <li>Change the number of servings and every scalable amount updates.</li>
+        <li>Tick off ingredients and steps as you go. Your checkmarks stay on this device.</li>
+        <li>Start a timer on any step that has one. It keeps running while you scroll or switch steps.</li>
+        <li><strong>Cook mode</strong> shows one step at a time in large type and keeps your screen on. Use the ← and → keys to move between steps.</li>
+      </ul>
+      <h2 class="pt-4 text-2xl font-extrabold">Accessibility</h2>
+      <p>
+        This site aims to meet WCAG 2.2 AA. It works with a keyboard alone and with screen readers, respects your
+        reduced-motion and color-scheme settings, and is tested automatically with axe-core on every page. If something
+        doesn't work for you, I want to know.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
