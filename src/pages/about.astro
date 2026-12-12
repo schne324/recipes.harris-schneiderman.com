@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { A11Y_ISSUE_URL } from '../lib/site';
 ---
 
 <BaseLayout title="About" description="About this cookbook: what it is, and how it's built to work for everyone.">
@@ -30,7 +31,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>
         This site aims to meet WCAG 2.2 AA. It works with a keyboard alone and with screen readers, respects your
         reduced-motion and color-scheme settings, and is tested automatically with axe-core on every page. If something
-        doesn't work for you, I want to know.
+        doesn't work for you, I want to know: <a href={A11Y_ISSUE_URL}>open an issue on GitHub</a>.
       </p>
     </div>
   </article>
