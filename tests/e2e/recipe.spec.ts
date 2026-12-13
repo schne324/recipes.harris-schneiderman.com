@@ -98,6 +98,19 @@ test('cook mode: keyboard open, arrow keys, Escape returns focus', async ({ page
   await expect(page).not.toHaveURL(/#cook/);
 });
 
+test('cook mode: step buttons move focus to the new step heading', async ({ page }) => {
+  await page.getByRole('button', { name: 'Cook from step 2' }).click();
+  const dialog = page.getByRole('dialog', { name: /St\. Louis Ribs/ });
+  const heading = dialog.getByRole('heading', { level: 2 });
+  await expect(heading).toHaveText(/Step 2: Season/);
+  await dialog.getByRole('button', { name: 'Next step' }).click();
+  await expect(heading).toHaveText(/Step 3/);
+  await expect(heading).toBeFocused();
+  await dialog.getByRole('button', { name: 'Previous step' }).click();
+  await expect(heading).toHaveText(/Step 2: Season/);
+  await expect(heading).toBeFocused();
+});
+
 test('cook mode opens from the #cook URL', async ({ page }) => {
   await page.goto(`${RIBS}#cook`);
   await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));

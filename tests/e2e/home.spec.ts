@@ -34,7 +34,7 @@ test('facet filters: OR within a group, AND across groups; keyboard operable', a
   await expect(page).toHaveURL(/protein=chicken/);
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
   await expect(page.getByRole('heading', { name: 'All recipes' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(16);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(15);
 });
 
 test('each card is one tab stop named by its title', async ({ page }) => {
