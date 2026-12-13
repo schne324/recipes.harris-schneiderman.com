@@ -1,0 +1,4 @@
+- Use `npm run admin` to add recipes; it is local-only and must never be deployed.
+- Run `npm run build` before `npm run test:e2e`; set `PW_BUNDLED=1` to use Playwright's bundled browser.
+- Keep every recipe valid against the schema, and keep axe violations at zero.
+- Run `npm run validate` after editing recipe files by hand.
