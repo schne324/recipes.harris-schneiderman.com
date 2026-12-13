@@ -289,7 +289,7 @@ export default function RecipeBody({ recipe, notesHtml, preview = false }: Props
                           onClick={() => openCook(s.n - 1)}
                           className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-accent underline"
                         >
-                          Cook from here<span className="sr-only">, step {s.n}</span>
+                          Cook from step {s.n}
                         </button>
                       </div>
                     </div>

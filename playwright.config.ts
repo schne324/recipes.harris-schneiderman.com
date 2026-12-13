@@ -15,7 +15,8 @@ export default defineConfig({
     { name: 'admin', testMatch: /admin/, use: { ...devices['Desktop Chrome'], ...(process.env.PW_BUNDLED ? {} : { channel: 'chrome' }), baseURL: 'http://127.0.0.1:4322' } },
   ],
   webServer: [
-    { command: 'npx astro preview --port 4323', url: 'http://localhost:4323/', reuseExistingServer: !process.env.CI },
+    // --ignore-lock keeps `astro preview` in the foreground (Astro backgrounds it when run by an AI agent).
+    { command: 'npx astro preview --port 4323 --ignore-lock', url: 'http://localhost:4323/', reuseExistingServer: !process.env.CI },
     { command: 'npm run admin', url: 'http://127.0.0.1:4322/', reuseExistingServer: !process.env.CI, env: { ADMIN_NO_OPEN: '1' } },
   ],
 });

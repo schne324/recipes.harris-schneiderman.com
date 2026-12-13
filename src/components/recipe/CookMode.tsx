@@ -39,12 +39,14 @@ export function CookMode(p: Props) {
     } else if (!p.open && d.open) d.close();
   }, [p.open]);
 
-  const go = (i: number, viaKey = false) => {
+  // Always move focus to the new step's heading: it scrolls the step into view (otherwise, with
+  // ingredients expanded on a small screen, nothing visibly changes) and keeps focus on screen.
+  const go = (i: number) => {
     if (i < 0 || i >= total) return;
     p.setIndex(i);
     const s = p.recipe.steps[i];
     p.announce(`Step ${i + 1} of ${total}: ${s.title ?? ''}${s.optional ? ' (optional)' : ''}`);
-    if (viaKey) requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus());
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus());
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -53,10 +55,10 @@ export function CookMode(p: Props) {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      go(p.index + 1, true);
+      go(p.index + 1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      go(p.index - 1, true);
+      go(p.index - 1);
     }
   };
 

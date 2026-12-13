@@ -212,7 +212,13 @@ export function StepContent({ step, headingLevel }: { step: StepView; headingLev
   return (
     <>
       {headingLevel ? (
-        <h2 className="display text-[clamp(2rem,5vw,3.25rem)]" tabIndex={-1} data-step-heading>
+        // Focused when cook mode opens or the step changes. A 4px accent underline marks focus; the
+        // padding swaps for the border so nothing shifts (no transparent border: forced colors would show it).
+        <h2
+          className="display w-fit pb-1 text-[clamp(2rem,5vw,3.25rem)] focus:border-b-4 focus:border-accent focus:pb-0"
+          tabIndex={-1}
+          data-step-heading
+        >
           <span className="sr-only">Step {step.n}: </span>
           {step.title ?? `Step ${step.n}`}
           {step.optional && <OptionalBadge />}
