@@ -5,7 +5,7 @@
  * Error messages are written for a human reading a terminal: say what's wrong and how to fix it.
  */
 import { z } from 'zod';
-import { COURSES, CUISINES, EQUIPMENT, PROTEINS } from './facets';
+import { COURSES, CUISINES, EQUIPMENT, PROTEINS, ROTATIONS } from './facets';
 import { isValidQuantity } from '../lib/quantity';
 import { parseDuration, parseDurationRange, parseTemperatureRange } from '../lib/time';
 
@@ -173,6 +173,7 @@ export function makeRecipeSchema<I extends z.ZodType>(imageSrc: I) {
         .strict()
         .optional(),
       course: facet('course', COURSES),
+      rotation: facet('rotation', ROTATIONS).optional(),
       cuisine: facet('cuisine', CUISINES).optional(),
       protein: z.array(facet('protein', PROTEINS)).optional(),
       equipment: z.array(facet('equipment', EQUIPMENT)).optional(),

@@ -59,10 +59,18 @@ export const EQUIPMENT = {
   'deep-fryer': 'Deep fryer',
 } as const;
 
+/** How often a main comes up in the dinner planner. Unset means everyday. */
+export const ROTATIONS = {
+  everyday: 'Everyday',
+  occasional: 'Now and then',
+  special: 'Special occasions only',
+} as const;
+
 export type Course = keyof typeof COURSES;
 export type Cuisine = keyof typeof CUISINES;
 export type Protein = keyof typeof PROTEINS;
 export type Equipment = keyof typeof EQUIPMENT;
+export type Rotation = keyof typeof ROTATIONS;
 
 export const FACETS = {
   course: { label: 'Course', values: COURSES as Record<string, string> },

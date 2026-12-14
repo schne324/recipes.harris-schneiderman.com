@@ -22,6 +22,7 @@ ingredients:
   - { qty: 1/2, unit: tsp, item: salt }
   - { qty: 1/4, unit: tsp, item: black pepper, note: or to taste }
   - { item: oil, note: for the grill grates, scale: false }
+  - { item: garlic sauce, note: for serving, recipe: garlic-sauce, scale: false }
 steps:
   - title: Chop the parsley.
     text: Pulse the parsley in a food processor until finely chopped, then tip it out and set it aside.

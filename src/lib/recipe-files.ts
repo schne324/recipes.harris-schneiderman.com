@@ -90,7 +90,7 @@ export function validateAll(): { count: number; problems: Problem[] } {
 // ---------- writing ----------
 
 const KEY_ORDER = [
-  'title', 'subtitle', 'description', 'servings', 'yieldLabel', 'time', 'heat', 'course', 'cuisine', 'protein',
+  'title', 'subtitle', 'description', 'servings', 'yieldLabel', 'time', 'heat', 'course', 'rotation', 'cuisine', 'protein',
   'equipment', 'keywords', 'image', 'source', 'added', 'updated', 'ingredients', 'steps',
 ];
 const INGREDIENT_ORDER = ['qty', 'unit', 'item', 'note', 'optional', 'recipe', 'scale'];

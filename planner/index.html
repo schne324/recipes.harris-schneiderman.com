@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner plan & groceries</title>
+<meta name="claude:search" content="A shared weekly dinner planner and grocery list. Roll a random week of dinners from a recipe collection, plan leftover nights, pick breakfast and lunch ideas, check pantry staples, and get one combined shopping list sorted by store aisle that two people check off together. Like a shared grocery checklist with a meal planner built in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf5ec,#16110d);--surface:light-dark(#f3e8d8,#221a14);--raised:light-dark(#fffdf9,#2b221b);
+--ink:light-dark(#1f1914,#f5ece0);--muted:light-dark(#5e5247,#bfaf9c);--accent:light-dark(#b03a17,#ff8a5b);
+--accent-ink:light-dark(#fff8f0,#1f120b);--border:light-dark(#8a7a6a,#8c7b69);--hair:light-dark(#e2d4c0,#3a2e25);
+--ok:light-dark(#2f6b2a,#8fd17f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum"}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,6vw,44px)}h2{font-size:24px}h3{font-size:19px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,select,input{font:inherit;color:inherit}
+input[type=text],input[type=search],select{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--raised)}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--raised);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.quiet{border-color:transparent;background:transparent;text-decoration:underline;padding-inline:8px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{background:var(--surface);border-bottom:1px solid var(--hair);padding:20px 0 0}
+header p{margin:6px 0 14px;color:var(--muted)}
+nav ol{list-style:none;display:flex;gap:4px;margin:0;padding:0;overflow-x:auto}nav li{flex:none}#count{margin-left:4px}
+nav .n{flex:none}
+nav a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;text-decoration:none;color:var(--ink);border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{border-color:var(--accent);font-weight:600}
+nav .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hair);font-size:13px}
+nav a[aria-current=page] .n{background:var(--accent);color:var(--accent-ink)}
+main.wrap{padding-top:28px;padding-bottom:60px}
+section[hidden]{display:none}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.bar .grow{flex:1}
+.note{padding:10px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--hair);margin:0 0 16px}
+.card{background:var(--raised);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.dinner{display:grid;gap:10px}
+.dinner .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dinner .night{font-size:13px;color:var(--muted);text-transform:none;min-width:60px}
+.dinner h3 a{color:var(--ink);text-decoration-color:var(--hair)}
+.meta{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;font-size:14px;background:var(--raised)}
+.chip input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.empty{color:var(--muted);font-style:italic}
+.aisle{margin:0 0 18px}
+.aisle h3{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;padding:6px 0;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair);padding:2px 0}
+ul.items label{display:flex;align-items:center;gap:12px;flex:1;min-height:52px;cursor:pointer;padding:4px 0}
+ul.items input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.what{display:block;font-weight:500}
+.amt{font-weight:400;color:var(--ink)}
+.why{display:block;font-size:13px;color:var(--muted)}
+li.done .what{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 5px;color:var(--muted);margin-left:4px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 18px}
+.add.three{grid-template-columns:minmax(0,1fr) minmax(0,12em) auto}
+@media(max-width:560px){.add.three{grid-template-columns:minmax(0,1fr) auto}.add.three select{grid-column:1/-1;grid-row:2}}
+.pantry{columns:2 240px;column-gap:24px}
+.pantry .aisle{break-inside:avoid}
+.pantry label{display:flex;gap:10px;align-items:center;min-height:40px}
+.pantry input{width:20px;height:20px;accent-color:var(--accent)}
+.hl{background:var(--surface);border-radius:12px;padding:12px 16px;margin:0 0 20px;border:1px solid var(--hair)}
+.order li{display:flex;align-items:center;gap:6px;padding:2px 0}
+.order li span{flex:1}
+.order button{min-height:36px;min-width:44px;padding:4px}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin:0 0 20px}
+.idea{display:block;background:var(--raised);border:2px solid var(--hair);border-radius:12px;padding:12px 14px}
+.idea label.t{cursor:pointer;min-height:44px}
+.idea.on{border-color:var(--accent)}
+.idea .opt{margin-top:4px}.idea .opt-l{margin-top:8px}
+.dinner.lo{background:var(--surface);border-style:dashed}
+#v-meals h3{margin:8px 0 10px}
+.idea .t{display:flex;gap:10px;align-items:center;font-weight:600}
+.idea input{width:22px;height:22px;accent-color:var(--accent)}
+.idea .why{margin-top:4px}
+dialog{border:1px solid var(--border);border-radius:12px;background:var(--raised);color:var(--ink);max-width:420px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.head button{flex:none;margin-top:4px}
+#help{max-width:640px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);padding:20px 22px}
+#help h3{margin:18px 0 6px}#help ol,#help ul{padding-left:1.3em;margin:0}#help li{margin:0 0 6px}
+.help-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-20px;background:var(--raised);padding:4px 0}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.status{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){nav a{transition:border-color .15s}}
+@media(max-width:480px){nav a{padding:0 6px;gap:0;font-size:15px}nav .n{display:none}nav ol{gap:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head"><h1>Dinner plan &amp; groceries</h1><button type="button" id="help-open" aria-haspopup="dialog">How this works</button></div>
+    <p id="sub">This week's dinners and one shared shopping list, in store order.</p>
+    <nav aria-label="Steps">
+      <ol>
+        <li><a href="#pantry" data-v="pantry"><span class="n">1</span>Pantry</a></li>
+        <li><a href="#dinners" data-v="dinners"><span class="n">2</span>Dinners</a></li>
+        <li><a href="#meals" data-v="meals"><span class="n">3</span>Breakfast &amp; lunch</a></li>
+        <li><a href="#list" data-v="list"><span class="n">4</span>List <span id="count"></span></a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p id="conn" class="note" hidden></p>
+  <p id="live" class="sr" aria-live="polite"></p>
+
+  <section id="v-pantry" aria-labelledby="h-pantry" hidden>
+    <h2 id="h-pantry">What's in the pantry</h2>
+    <p class="lead">Checked items are assumed on hand and left off the list. Uncheck anything you don't keep stocked. If you're just out this week, mark it "Need it" on the list instead.</p>
+    <div id="pantry-week"></div>
+    <form id="pantry-add" class="add">
+      <label class="sr" for="pantry-new">Add a staple you keep on hand</label>
+      <input id="pantry-new" type="text" list="all-items" placeholder="Add a staple, e.g. smoked paprika" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <div class="bar"><label class="sr" for="pantry-q">Filter pantry</label><input id="pantry-q" type="search" placeholder="Filter" class="grow"></div>
+    <div id="pantry-all" class="pantry"></div>
+  </section>
+
+  <section id="v-dinners" aria-labelledby="h-dinners" hidden>
+    <h2 id="h-dinners">Dinners</h2>
+    <p class="lead">A random week from your recipes and everyday standbys. Lock the ones you want, then roll again for the rest. The biggest batches get a leftovers night right after, and are cooked big enough for it. Special-occasion recipes never come up on their own; add them by hand.</p>
+    <p id="week-sum" class="meta"></p>
+    <div class="bar">
+      <button class="primary" id="roll" type="button">Roll the week</button>
+      <label for="nights">Cook nights</label>
+      <select id="nights"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+      <label for="lo-nights">Leftover nights</label>
+      <select id="lo-nights"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <label for="people">People</label>
+      <select id="people"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select>
+      <span class="grow"></span>
+      <button type="button" class="quiet" id="new-week">Start a new week</button>
+    </div>
+    <div id="dinner-list"></div>
+  </section>
+
+  <section id="v-meals" aria-labelledby="h-meals" hidden>
+    <h2 id="h-meals">Breakfast &amp; lunch</h2>
+    <p class="lead">Pick what you'll make this week and the groceries go on the list. Items marked "sometimes" are left off until you tick them.</p>
+    <h3 id="h-bfast">Breakfast</h3>
+    <div id="bfast" class="ideas" role="group" aria-labelledby="h-bfast"></div>
+    <h3 id="h-lunch">Lunch</h3>
+    <div id="leftovers"></div>
+    <div id="ideas" class="ideas" role="group" aria-labelledby="h-lunch"></div>
+    <p class="meta">Anything else? Add it straight to the <a href="#list">list</a>.</p>
+  </section>
+
+  <section id="v-list" aria-labelledby="h-list" hidden>
+    <h2 id="h-list" class="sr">Shopping list</h2>
+    <form id="list-add" class="add three">
+      <label class="sr" for="item-new">Add to the list</label>
+      <input id="item-new" type="text" list="all-items" placeholder="Add an item, e.g. paper towels" autocomplete="off">
+      <label class="sr" for="item-aisle">Aisle</label>
+      <select id="item-aisle"></select>
+      <button type="submit" class="primary">Add</button>
+    </form>
+    <div class="bar">
+      <span id="list-status" class="status grow"></span>
+      <button type="button" id="edit-aisles" aria-pressed="false">Edit aisles</button>
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="clear">Clear checked</button>
+    </div>
+    <div id="list"></div>
+    <details id="onhand" class="hl"><summary id="onhand-sum">Assumed on hand</summary><p class="meta">The plan uses these, but the pantry says you have them. Out of one? Mark it "Need it".</p><ul class="items" id="onhand-list"></ul></details>
+    <details class="hl"><summary>Store layout</summary><p class="meta">Put the sections in the order you walk the store.</p><ol class="order" id="order"></ol></details>
+  </section>
+
+  <datalist id="all-items"></datalist>
+  <dialog id="help" aria-labelledby="help-h">
+    <div class="help-top"><h2 id="help-h">How this works</h2><button type="button" id="help-close">Close</button></div>
+    <h3>Once a week, before you shop</h3>
+    <ol>
+      <li><strong>Pantry.</strong> Ticked items are staples you keep on hand, so they stay off the list. Untick anything you don't keep stocked.</li>
+      <li><strong>Dinners.</strong> Tap "Roll the week". Lock the dinners you like, then roll again or tap Swap for the rest. You can also choose any recipe by hand.</li>
+      <li><strong>Breakfast &amp; lunch.</strong> Tick what you'll make. Items marked "Sometimes" stay off the list until you tick them.</li>
+      <li><strong>List.</strong> Everything you need, combined and in store order. Tick items off as you shop.</li>
+      <li>After the trip, tap <strong>Start a new week</strong> on Dinners. It clears the plan and checked-off items, and next week's roll goes easy on this week's dinners.</li>
+    </ol>
+    <h3>During the week</h3>
+    <p>Type anything into the box at the top of the List, like "paper towels" or "bananas". It goes into the right aisle on its own, and you both see it right away.</p>
+    <h3>Leftovers</h3>
+    <ul>
+      <li><strong>Leftover nights</strong> replace a cooking night with the night before's leftovers. The biggest batches get them, and they're cooked big enough to cover both nights. Add a fresh veggie if you like.</li>
+      <li><strong>Extra for lunch</strong> makes a dinner bigger still, so there's some for lunches.</li>
+    </ul>
+    <h3>Making it fit</h3>
+    <ul>
+      <li><strong>Out of a staple?</strong> Open "Assumed on hand" at the bottom of the List and tap "Need it". That puts it on this trip's list only.</li>
+      <li><strong>Store order:</strong> under "Store layout", move the sections into the order you walk the store.</li>
+      <li><strong>Wrong aisle?</strong> Tap "Edit aisles" on the List and move the item. The planner remembers it.</li>
+      <li><strong>Copy</strong> puts the list on your clipboard to paste anywhere.</li>
+    </ul>
+    <p class="meta">New recipes on the site show up here after the planner's recipe data is refreshed.</p>
+  </dialog>
+  <dialog id="confirm"><form method="dialog"><h3 id="c-title">Start a new week?</h3><p id="c-body">This clears the dinners, breakfast and lunch picks, and checked-off items. Unchecked items you added by hand stay on the list.</p><div class="row"><button value="ok" class="primary">Start new week</button><button value="cancel">Cancel</button></div></form></dialog>
+</main>
+
+<script>
+{
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const looseKey = (s) => 'x-' + norm(s).replace(/ /g, '-');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const say = (m) => { $('#live').textContent = ''; setTimeout(() => ($('#live').textContent = m), 30); };
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// ---------- store: the shared db, or this browser only when there is none ----------
+function localDb() {
+  const KEY = 'planner-local-db';
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const subs = new Set();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} subs.forEach((f) => f()); };
+  const meta = { fromCache: false, hasPendingWrites: false };
+  const snap = (path) => ({ id: path.split('/').pop(), exists: path in all, data: () => all[path], metadata: meta });
+  const merge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? merge(o[k], v) : v; return o; };
+  const doc = (path) => ({
+    get: async () => snap(path),
+    set: async (d) => { all[path] = structuredClone(d); save(); },
+    update: async (d) => { all[path] = merge(all[path] || {}, structuredClone(d)); save(); },
+    delete: async () => { delete all[path]; save(); },
+    onSnapshot: (next) => { const f = () => next(snap(path)); subs.add(f); setTimeout(f); return () => subs.delete(f); },
+  });
+  const collection = (path) => ({
+    doc: (id = uid()) => doc(path + '/' + id),
+    onSnapshot: (next) => {
+      const f = () => { const docs = Object.keys(all).filter((p) => p.startsWith(path + '/') && p.split('/').length === path.split('/').length + 1).map(snap); next({ docs, size: docs.length, empty: !docs.length, metadata: meta }); };
+      subs.add(f); setTimeout(f); return () => subs.delete(f);
+    },
+  });
+  return { doc, collection, local: true };
+}
+
+// ---------- state ----------
+const S = {
+  data: null, R: {}, I: {}, phrases: [],
+  settings: {}, settingsExists: false, settingsReady: false,
+  plan: { dinners: [], breakfast: [], lunch: [], opt: {}, need: {}, history: [] }, planReady: false,
+  checks: {}, items: [], editAisles: false, readOnly: false,
+};
+let db = null;
+
+const pantryHas = (key) => (S.settings.pantry && key in S.settings.pantry ? S.settings.pantry[key] : !!S.I[key]?.pantry);
+const aisleOf = (key, fallback) => S.settings.aisleFor?.[key] || fallback || S.I[key]?.aisle || S.settings.custom?.[key]?.aisle || 'other';
+const nameOf = (key) => S.I[key]?.name || S.settings.custom?.[key]?.name || key.replace(/^x-/, '').replace(/-/g, ' ');
+const aisles = () => {
+  const ids = S.data.aisles.map((a) => a.id);
+  const order = (S.settings.aisleOrder || []).filter((id) => ids.includes(id));
+  return [...order, ...ids.filter((id) => !order.includes(id))].map((id) => S.data.aisles.find((a) => a.id === id));
+};
+const people = () => S.settings.people || 2;
+
+function match(text) {
+  const s = ' ' + norm(text) + ' ';
+  return S.phrases.find(([p]) => s.includes(' ' + p + ' '))?.[1];
+}
+/** An item typed by hand: a known item by name or phrase, else its own key. */
+function resolve(text) {
+  const t = text.trim();
+  const byName = S.data.items.find((i) => norm(i.name) === norm(t));
+  const key = byName?.key || match(t) || looseKey(t);
+  return { key, known: !!(byName || S.I[key]) };
+}
+
+// ---------- writes ----------
+async function write(fn) {
+  if (S.readOnly) return say('This list is read-only for you.');
+  try { await fn(); }
+  catch (e) {
+    if (e?.code === 'invalid_argument') { S.readOnly = true; showConn('You can view this list but not change it. Ask the owner to make you an Editor.'); }
+    else if (e?.code === 'quota_exceeded') say('The list is full. Clear checked items and try again.');
+    else say('That change did not save. Try again.');
+  }
+}
+let settingsQ = Promise.resolve();
+function saveSettings(patch) {
+  Object.assign(S.settings, mergeDeep(S.settings, patch));
+  render();
+  if (!S.settingsReady) return;
+  settingsQ = settingsQ.then(() => write(async () => {
+    const ref = db.doc('planner/settings');
+    if (S.settingsExists) await ref.update(patch);
+    else { await ref.set(structuredClone(S.settings)); S.settingsExists = true; }
+  }));
+}
+function mergeDeep(a, b) { const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? mergeDeep(o[k], v) : v; return o; }
+let planQ = Promise.resolve();
+function savePlan() {
+  render();
+  if (!S.planReady) return;
+  const body = structuredClone(S.plan);
+  planQ = planQ.then(() => write(() => db.doc('planner/plan').set(body)));
+}
+
+// ---------- dinners ----------
+const R = (slug) => S.R[slug];
+function autoBatch(d) {
+  const r = R(d.slug);
+  if (!r) return 1;
+  // Meals to cover: tonight, a leftovers night, and lunches.
+  const f = (people() * (1 + (d.leftoverNight ? 1 : 0) + (d.leftovers ? 1 : 0))) / r.servings;
+  if (r.yieldLabel) return f > 1 / 3 ? Math.max(1, Math.ceil(f * 2) / 2) : 1;
+  return f <= 1 / 3 ? 0.5 : f <= 1 ? 1 : Math.ceil(f * 2) / 2;
+}
+const batchOf = (d) => d.batch ?? autoBatch(d);
+function pool() { return S.data.recipes.filter((r) => r.course === 'main' && r.rotation !== 'special'); }
+function pick(prev, used) {
+  let c = pool().filter((r) => !used.has(r.slug));
+  if (!c.length) c = pool();
+  const fresh = c.filter((r) => !prev || !r.protein.some((p) => prev.protein.includes(p)));
+  if (fresh.length) c = fresh;
+  const w = c.map((r) => (r.rotation === 'occasional' ? 1 : 3) * (S.plan.history?.includes(r.slug) ? 0.25 : 1));
+  let t = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < c.length; i++) if ((t -= w[i]) <= 0) return c[i];
+  return c[c.length - 1];
+}
+const newDinner = (r) => ({ id: uid(), slug: r.slug, locked: false, batch: null, leftovers: false, leftoverNight: false, loSides: [], extras: [...r.links] });
+const loNights = () => S.settings.leftoverNights ?? 2;
+function roll(only) {
+  const n = S.settings.nights || 5;
+  const ds = S.plan.dinners.slice(0, n);
+  const used = new Set(ds.filter((d, i) => d.locked || (only !== undefined && i !== only)).map((d) => d.slug));
+  for (let i = 0; i < n; i++) {
+    if (ds[i]?.locked || (only !== undefined && i !== only)) continue;
+    const r = pick(R(ds[i - 1]?.slug), used);
+    if (!r) break;
+    ds[i] = newDinner(r);
+    used.add(r.slug);
+  }
+  if (only === undefined) assignLeftovers(ds);
+  else if (ds[only]) ds[only].leftoverNight = S.plan.dinners[only]?.leftoverNight || false;
+  S.plan.dinners = ds;
+  savePlan();
+  say(only === undefined ? 'Rolled a new week.' : `Swapped in ${R(ds[only].slug).title}.`);
+}
+/** Give the leftover nights to the dinners that make the most food (frozen pizza never). */
+function assignLeftovers(ds) {
+  const kept = ds.filter((d) => d.locked && d.leftoverNight).length;
+  const open = ds.filter((d) => !d.locked && R(d.slug));
+  for (const d of open) d.leftoverNight = false;
+  open.filter((d) => R(d.slug).servings > people())
+    .sort((a, b) => R(b.slug).servings - R(a.slug).servings || Math.random() - 0.5)
+    .slice(0, Math.max(0, loNights() - kept))
+    .forEach((d) => (d.leftoverNight = true));
+}
+
+// ---------- the list ----------
+function need() {
+  const m = new Map();
+  const add = (key, ing, factor, from) => {
+    if (S.I[key]?.skip) return;
+    let e = m.get(key);
+    if (!e) m.set(key, (e = { key, amounts: {}, some: false, optional: true, from: new Set() }));
+    e.from.add(from);
+    if (!ing?.optional) e.optional = false;
+    if (!ing || ing.min === undefined) { e.some = true; return; }
+    const f = ing.scale === false ? 1 : factor;
+    const u = ing.unit || '';
+    const a = (e.amounts[u] ||= { min: 0, max: 0 });
+    a.min += ing.min * f; a.max += (ing.max ?? ing.min) * f;
+  };
+  const addRecipe = (r, f, label) => { if (r) for (const i of r.ingredients) add(i.key, i, f, label); };
+  for (const d of S.plan.dinners) {
+    const r = R(d.slug); if (!r) continue;
+    addRecipe(r, batchOf(d), r.title);
+    for (const x of d.extras || []) addRecipe(R(x), 1, R(x)?.title + ' (with ' + r.title + ')');
+    if (d.leftoverNight) for (const x of d.loSides || []) addRecipe(R(x), 1, R(x)?.title + ' (leftovers night)');
+  }
+  for (const [meal, ids, ideas] of [['Breakfast', S.plan.breakfast, S.data.breakfastIdeas], ['Lunch', S.plan.lunch, S.data.lunchIdeas]]) {
+    for (const id of ids || []) {
+      const idea = ideas.find((i) => i.id === id); if (!idea) continue;
+      for (const k of idea.items) {
+        const key = k.replace(/\?$/, '');
+        if (k.endsWith('?') && !S.plan.opt?.[idea.id + ':' + key]) continue;
+        add(key, null, 1, meal + ': ' + idea.name);
+      }
+      if (idea.recipe) addRecipe(R(idea.recipe), 1, R(idea.recipe)?.title + ' (' + meal.toLowerCase() + ')');
+    }
+  }
+  return [...m.values()];
+}
+const FR = [[0, ''], [1 / 8, '⅛'], [1 / 4, '¼'], [1 / 3, '⅓'], [3 / 8, '⅜'], [1 / 2, '½'], [5 / 8, '⅝'], [2 / 3, '⅔'], [3 / 4, '¾'], [7 / 8, '⅞'], [1, '']];
+function num(x) {
+  let w = Math.floor(x); const f = x - w;
+  let best = FR.reduce((a, b) => (Math.abs(b[0] - f) < Math.abs(a[0] - f) ? b : a));
+  if (best[0] === 1) { w++; best = FR[0]; }
+  if (!w && !best[1]) return '⅛';
+  return (w || '') + best[1];
+}
+const PLURAL = { clove: 'cloves', can: 'cans', cup: 'cups', rack: 'racks', handful: 'handfuls', drop: 'drops' };
+function amount(e) {
+  const parts = Object.entries(e.amounts).map(([u, a]) => {
+    // Whole things (a jalapeño, a lemon) are bought whole.
+    const [lo, hi] = u ? [a.min, a.max] : [Math.ceil(a.min - 0.01), Math.ceil(a.max - 0.01)];
+    const n = Math.abs(hi - lo) < 0.01 ? num(lo) : num(lo) + '–' + num(hi);
+    const many = hi > 1;
+    return u ? `${n} ${many ? PLURAL[u] || u : u}` : n;
+  });
+  return parts.join(' + ');
+}
+function lines() {
+  const out = [], onhand = [];
+  for (const e of need()) {
+    const line = { kind: 'plan', key: e.key, name: nameOf(e.key), amt: amount(e), why: [...e.from].join(', '), optional: e.optional, aisle: aisleOf(e.key), done: !!S.checks[e.key] };
+    (pantryHas(e.key) && !S.plan.need?.[e.key] ? onhand : out).push(line);
+  }
+  for (const k of Object.keys(S.plan.need || {})) if (S.plan.need[k] && !out.some((l) => l.key === k))
+    out.push({ kind: 'plan', key: k, name: nameOf(k), amt: '', why: 'Restock', aisle: aisleOf(k), done: !!S.checks[k] });
+  // Re-match hand-typed items each time, so ones the catalog learns later find their aisle.
+  for (const it of S.items) { const key = it.key?.startsWith('x-') ? resolve(it.name).key : it.key; out.push({ kind: 'item', id: it.id, key, name: it.name, amt: '', why: '', aisle: aisleOf(key, it.aisle), done: !!it.done }); }
+  return { out, onhand };
+}
+async function toggleLine(l, done) {
+  if (l.kind === 'item') { const it = S.items.find((i) => i.id === l.id); if (it) it.done = done; render(); return write(() => db.doc('planner-items/' + l.id).update({ done })); }
+  if (done) S.checks[l.key] = true; else delete S.checks[l.key];
+  render();
+  return write(() => (done ? db.doc('planner-checks/' + l.key).set({ done: true }) : db.doc('planner-checks/' + l.key).delete()));
+}
+
+// ---------- render ----------
+function view() { let v = location.hash.slice(1); if (v === 'lunch') v = 'meals'; return ['pantry', 'dinners', 'meals', 'list'].includes(v) ? v : 'list'; }
+function render() {
+  if (!S.data) return;
+  const active = document.activeElement?.id;
+  const v = view();
+  for (const a of document.querySelectorAll('nav a')) a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-' + v;
+  const { out, onhand } = lines();
+  const left = out.filter((l) => !l.done).length;
+  $('#count').textContent = left ? `(${left})` : '';
+  $('#nights').value = String(S.settings.nights || 5);
+  $('#lo-nights').value = String(loNights());
+  $('#people').value = String(people());
+  renderPantry(); renderDinners(); renderLunch(); renderList(out, onhand, left);
+  if (active && document.getElementById(active) && document.activeElement !== document.getElementById(active)) document.getElementById(active).focus({ preventScroll: true });
+}
+
+function renderPantry() {
+  const used = new Map();
+  for (const e of need()) if (pantryHas(e.key)) used.set(e.key, e);
+  $('#pantry-week').innerHTML = used.size ? `<div class="hl"><h3>Staples this week's recipes use</h3><p class="meta">Tick any you're out of, and they go on this trip's list.</p><ul class="chips" aria-label="Out of this week">${[...used.keys()].sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((k) => `<li><label class="chip"><input type="checkbox" id="need-${esc(k)}" data-need="${esc(k)}" ${S.plan.need?.[k] ? 'checked' : ''}>${esc(nameOf(k))}</label></li>`).join('')}</ul></div>` : '';
+  const q = norm($('#pantry-q').value || '');
+  const extra = Object.entries(S.settings.custom || {}).map(([key, c]) => ({ key, name: c.name, aisle: c.aisle || 'other' }));
+  const all = [...S.data.items.filter((i) => !i.skip && (i.pantry || S.settings.pantry?.[i.key] !== undefined || !i.key.startsWith('x-'))), ...extra.filter((c) => !S.I[c.key])];
+  const show = all.filter((i) => !q || norm(i.name).includes(q)).filter((i) => q || pantryHas(i.key) || i.pantry || S.settings.pantry?.[i.key] !== undefined);
+  $('#pantry-all').innerHTML = aisles().map((a) => {
+    const its = show.filter((i) => aisleOf(i.key, i.aisle) === a.id).sort((x, y) => x.name.localeCompare(y.name));
+    return its.length ? `<div class="aisle"><h3>${esc(a.label)}</h3>${its.map((i) => `<label><input type="checkbox" id="p-${esc(i.key)}" data-pantry="${esc(i.key)}" ${pantryHas(i.key) ? 'checked' : ''}>${esc(i.name)}</label>`).join('')}</div>` : '';
+  }).join('') || `<p class="empty">Nothing matches. Add it above.</p>`;
+}
+
+function renderDinners() {
+  const mains = S.data.recipes.filter((r) => r.course === 'main');
+  const sides = S.data.recipes.filter((r) => r.course !== 'main');
+  const ds = S.plan.dinners;
+  const quickSides = sides.filter((s) => !s.url);
+  const lo = ds.filter((d) => d.leftoverNight && R(d.slug)).length;
+  $('#week-sum').textContent = ds.length ? `${ds.length} cook night${ds.length === 1 ? '' : 's'} + ${lo} leftover night${lo === 1 ? '' : 's'} = ${ds.length + lo} dinners` : '';
+  if (!ds.length) { $('#dinner-list').innerHTML = `<div class="card"><p class="empty">No dinners yet. Roll the week to get started.</p></div>`; return; }
+  let night = 0;
+  $('#dinner-list').innerHTML = ds.map((d, i) => {
+    const r = R(d.slug);
+    const n = ++night;
+    if (!r) return `<div class="card"><p>A recipe here was removed from the site. <button type="button" data-act="swap" data-i="${i}">Swap it</button></p></div>`;
+    const loCard = d.leftoverNight ? `<article class="card dinner lo" aria-labelledby="lo-h-${i}">
+      <div class="top"><span class="night">Night ${++night}</span><h3 id="lo-h-${i}">Leftovers: ${esc(r.title)}</h3></div>
+      <div class="row">${(d.loSides || []).map((x) => R(x) ? `<span class="chip">${esc(R(x).title)} <button type="button" class="quiet" data-act="lo-side-x" data-i="${i}" data-x="${esc(x)}" aria-label="Remove ${esc(R(x).title)}">✕</button></span>` : '').join('')}
+        <label class="sr" for="lo-side-${i}">Add a fresh veggie to the leftovers night</label>
+        <select id="lo-side-${i}" data-act="lo-side" data-i="${i}"><option value="">Add a fresh veggie…</option>${quickSides.filter((s) => !(d.loSides || []).includes(s.slug)).map((s) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join('')}</select>
+        <button type="button" class="quiet" data-act="lo-off" data-i="${i}">Cook something instead</button></div>
+    </article>` : '';
+    const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
+    const b = batchOf(d);
+    const extras = [...new Set([...r.links, ...(d.extras || [])])];
+    return `<article class="card dinner" aria-labelledby="d-${i}">
+      <div class="top"><span class="night">Night ${n}</span><h3 id="d-${i}">${title}</h3></div>
+      <div class="meta">${[r.minutes ? r.minutes + ' min' : '', r.protein.join(', '), r.rotation === 'occasional' ? 'now and then' : r.rotation === 'special' ? 'special occasion' : '', r.url ? '' : 'everyday standby'].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="row">
+        <button type="button" data-act="lock" data-i="${i}" aria-pressed="${d.locked}" id="lock-${i}">${d.locked ? 'Locked' : 'Lock'}</button>
+        <button type="button" data-act="swap" data-i="${i}" id="swap-${i}" ${d.locked ? 'disabled' : ''}>Swap</button>
+        <label class="sr" for="pick-${i}">Choose a recipe for ${esc(r.title)}</label>
+        <select id="pick-${i}" data-act="pick" data-i="${i}"><option value="">Choose…</option>${mains.map((m) => `<option value="${esc(m.slug)}" ${m.slug === d.slug ? 'selected' : ''}>${esc(m.title)}</option>`).join('')}</select>
+        <button type="button" class="quiet" data-act="remove" data-i="${i}">Remove</button>
+      </div>
+      <div class="row">
+        <label for="batch-${i}">Batch</label>
+        <select id="batch-${i}" data-act="batch" data-i="${i}">${[0.5, 1, 1.5, 2, 3].map((x) => `<option value="${x}" ${x === b ? 'selected' : ''}>${num(x)}× (${Math.round(r.servings * x)} ${esc(r.yieldLabel || 'servings')})</option>`).join('')}</select>
+        <label class="chip"><input type="checkbox" data-act="lo-night" data-i="${i}" id="lon-${i}" ${d.leftoverNight ? 'checked' : ''}>Leftovers night after</label>
+        <label class="chip"><input type="checkbox" data-act="leftovers" data-i="${i}" id="lo-${i}" ${d.leftovers ? 'checked' : ''}>Extra for lunch</label>
+      </div>
+      ${extras.length || sides.length ? `<div class="row">${extras.map((x) => R(x) ? `<label class="chip"><input type="checkbox" data-act="extra" data-i="${i}" data-x="${esc(x)}" id="x-${i}-${esc(x)}" ${(d.extras || []).includes(x) ? 'checked' : ''}>With ${esc(R(x).title)}</label>` : '').join('')}
+        <label class="sr" for="side-${i}">Add a side or sauce</label>
+        <select id="side-${i}" data-act="side" data-i="${i}"><option value="">Add a side or sauce…</option>${sides.filter((s) => !extras.includes(s.slug)).map((s) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join('')}</select></div>` : ''}
+    </article>${loCard}`;
+  }).join('') + `<div class="row"><button type="button" data-act="add-night">Add a cook night</button></div>`;
+}
+
+function ideaCards(ideas, picked, meal) {
+  return ideas.map((idea) => {
+    const on = (picked || []).includes(idea.id);
+    const req = idea.items.filter((k) => !k.endsWith('?')).map(nameOf);
+    const opt = idea.items.filter((k) => k.endsWith('?')).map((k) => k.slice(0, -1));
+    return `<div class="idea${on ? ' on' : ''}"><label class="t"><input type="checkbox" data-idea="${meal}" data-id="${esc(idea.id)}" id="i-${esc(idea.id)}" ${on ? 'checked' : ''}>${esc(idea.name)}</label><span class="why">${req.map(esc).join(', ')}${idea.recipe && R(idea.recipe) ? ', plus ' + esc(R(idea.recipe).title) : ''}</span>${opt.length ? `<span class="why opt-l">Sometimes:</span><ul class="chips opt" aria-label="Sometimes, for ${esc(idea.name)}">${opt.map((k) => `<li><label class="chip"><input type="checkbox" data-opt="${esc(idea.id + ':' + k)}" id="o-${esc(idea.id)}-${esc(k)}" ${S.plan.opt?.[idea.id + ':' + k] ? 'checked' : ''} ${on ? '' : 'disabled'}>${esc(nameOf(k))}</label></li>`).join('')}</ul>` : ''}</div>`;
+  }).join('');
+}
+function renderLunch() {
+  const ds = S.plan.dinners.filter((d) => R(d.slug));
+  $('#leftovers').innerHTML = ds.length ? `<div class="hl"><p class="t"><strong>Leftovers</strong>: cook extra of these for lunches.</p><ul class="chips" aria-label="Cook extra for lunch">${ds.map((d) => `<li><label class="chip"><input type="checkbox" data-lunchlo="${esc(d.id)}" id="ll-${esc(d.id)}" ${d.leftovers ? 'checked' : ''}>${esc(R(d.slug).title)}</label></li>`).join('')}</ul></div>` : `<p class="note">Leftovers: roll some <a href="#dinners">dinners</a>, then pick which ones to cook extra of for lunch.</p>`;
+  $('#bfast').innerHTML = ideaCards(S.data.breakfastIdeas, S.plan.breakfast, 'breakfast');
+  $('#ideas').innerHTML = ideaCards(S.data.lunchIdeas, S.plan.lunch, 'lunch');
+}
+
+function renderList(out, onhand, left) {
+  const opts = aisles();
+  const li = (l) => `<li class="${l.done ? 'done' : ''}"><label><input type="checkbox" id="c-${esc(l.kind === 'item' ? l.id : l.key)}" data-line="${esc(l.kind === 'item' ? 'i:' + l.id : 'p:' + l.key)}" ${l.done ? 'checked' : ''}><span><span class="what">${esc(l.name)}${l.amt ? ` <span class="amt">· ${esc(l.amt)}</span>` : ''}${l.optional ? '<span class="tag">optional</span>' : ''}</span>${l.why ? `<span class="why">${esc(l.why)}</span>` : ''}</span></label>${S.editAisles ? `<label class="sr" for="a-${esc(l.key)}-${esc(l.id || '')}">Aisle for ${esc(l.name)}</label><select id="a-${esc(l.key)}-${esc(l.id || '')}" data-aisle="${esc(l.key)}">${opts.map((a) => `<option value="${a.id}" ${a.id === l.aisle ? 'selected' : ''}>${esc(a.label)}</option>`).join('')}</select>` : ''}${l.kind === 'item' ? `<button type="button" class="quiet" data-del="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button>` : ''}</li>`;
+  $('#list').innerHTML = out.length ? opts.map((a) => {
+    const ls = out.filter((l) => l.aisle === a.id).sort((x, y) => x.done - y.done || x.name.localeCompare(y.name));
+    if (!ls.length) return '';
+    const n = ls.filter((l) => !l.done).length;
+    return `<div class="aisle"><h3><span>${esc(a.label)}</span><span>${n ? n + ' left' : 'done'}</span></h3><ul class="items">${ls.map(li).join('')}</ul></div>`;
+  }).join('') : `<div class="card"><p class="empty">The list is empty. Roll some <a href="#dinners">dinners</a>, pick <a href="#meals">breakfasts and lunches</a>, or add items above.</p></div>`;
+  $('#list-status').textContent = out.length ? `${left} of ${out.length} left` : '';
+  $('#onhand').hidden = !onhand.length;
+  $('#onhand-sum').textContent = `Assumed on hand (${onhand.length})`;
+  $('#onhand-list').innerHTML = onhand.sort((a, b) => a.name.localeCompare(b.name)).map((l) => `<li><span class="grow" style="flex:1"><span class="what">${esc(l.name)}${l.amt ? ` <span class="amt">· ${esc(l.amt)}</span>` : ''}</span><span class="why">${esc(l.why)}</span></span><button type="button" data-needit="${esc(l.key)}" id="n-${esc(l.key)}">Need it</button></li>`).join('');
+  $('#order').innerHTML = opts.map((a, i) => `<li><span>${esc(a.label)}</span><button type="button" data-move="${a.id}" data-d="-1" id="up-${a.id}" aria-label="Move ${esc(a.label)} earlier" ${i ? '' : 'disabled'}>↑</button><button type="button" data-move="${a.id}" data-d="1" id="dn-${a.id}" aria-label="Move ${esc(a.label)} later" ${i < opts.length - 1 ? '' : 'disabled'}>↓</button></li>`).join('');
+  const sel = $('#item-aisle');
+  if (sel.options.length !== opts.length + 1) sel.innerHTML = `<option value="">Aisle: guess</option>` + opts.map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join('');
+  $('#edit-aisles').setAttribute('aria-pressed', String(S.editAisles));
+}
+
+function showConn(msg) { const c = $('#conn'); c.hidden = !msg; c.textContent = msg || ''; }
+
+// ---------- events ----------
+addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+$('#roll').addEventListener('click', () => roll());
+$('#nights').addEventListener('change', (e) => { saveSettings({ nights: +e.target.value }); const n = +e.target.value; if (S.plan.dinners.length > n) { S.plan.dinners = S.plan.dinners.slice(0, n); savePlan(); } });
+$('#lo-nights').addEventListener('change', (e) => { saveSettings({ leftoverNights: +e.target.value }); assignLeftovers(S.plan.dinners); savePlan(); });
+$('#people').addEventListener('change', (e) => saveSettings({ people: +e.target.value }));
+$('#new-week').addEventListener('click', () => $('#confirm').showModal());
+$('#confirm').addEventListener('close', async () => {
+  if ($('#confirm').returnValue !== 'ok') return;
+  S.plan = { dinners: [], breakfast: [], lunch: [], opt: {}, need: {}, history: S.plan.dinners.map((d) => d.slug), started: today() };
+  savePlan();
+  const keys = Object.keys(S.checks); S.checks = {};
+  const gone = S.items.filter((i) => i.done); S.items = S.items.filter((i) => !i.done);
+  render();
+  for (const k of keys) await write(() => db.doc('planner-checks/' + k).delete());
+  for (const i of gone) await write(() => db.doc('planner-items/' + i.id).delete());
+  say('New week started.');
+});
+$('#dinner-list').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const i = +b.dataset.i, d = S.plan.dinners[i];
+  if (b.dataset.act === 'lock') { d.locked = !d.locked; savePlan(); }
+  if (b.dataset.act === 'swap') roll(i);
+  if (b.dataset.act === 'remove') { S.plan.dinners.splice(i, 1); savePlan(); say('Removed.'); }
+  if (b.dataset.act === 'lo-off') { d.leftoverNight = false; d.batch = null; savePlan(); say(`No leftovers night after ${R(d.slug).title}.`); $('#lon-' + i)?.focus(); }
+  if (b.dataset.act === 'lo-side-x') { d.loSides = (d.loSides || []).filter((x) => x !== b.dataset.x); savePlan(); $('#lo-side-' + i)?.focus(); }
+  if (b.dataset.act === 'add-night') { const r = pick(R(S.plan.dinners.at(-1)?.slug), new Set(S.plan.dinners.map((x) => x.slug))); if (r) { S.plan.dinners.push(newDinner(r)); savePlan(); say(`Added ${r.title}.`); } }
+});
+$('#dinner-list').addEventListener('change', (e) => {
+  const t = e.target, i = +t.dataset.i, d = S.plan.dinners[i]; if (!d) return;
+  if (t.dataset.act === 'pick' && t.value) { const r = R(t.value); S.plan.dinners[i] = { ...newDinner(r), locked: true, leftoverNight: d.leftoverNight, loSides: d.loSides || [], leftovers: d.leftovers }; savePlan(); say(`${r.title} locked in for night ${i + 1}.`); }
+  if (t.dataset.act === 'batch') { d.batch = +t.value; savePlan(); }
+  if (t.dataset.act === 'leftovers') { d.leftovers = t.checked; d.batch = null; savePlan(); }
+  if (t.dataset.act === 'lo-night') { d.leftoverNight = t.checked; d.batch = null; savePlan(); }
+  if (t.dataset.act === 'lo-side' && t.value) { d.loSides = [...new Set([...(d.loSides || []), t.value])]; savePlan(); say(`Added ${R(t.value).title} to the leftovers night.`); }
+  if (t.dataset.act === 'extra') { const x = t.dataset.x; d.extras = t.checked ? [...new Set([...(d.extras || []), x])] : (d.extras || []).filter((s) => s !== x); savePlan(); }
+  if (t.dataset.act === 'side' && t.value) { d.extras = [...new Set([...(d.extras || []), t.value])]; savePlan(); say(`Added ${R(t.value).title}.`); }
+});
+$('#v-meals').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.idea) {
+    const meal = t.dataset.idea;
+    const l = new Set(S.plan[meal] || []); t.checked ? l.add(t.dataset.id) : l.delete(t.dataset.id);
+    S.plan[meal] = [...l]; savePlan();
+  }
+  if (t.dataset.opt) { S.plan.opt = { ...(S.plan.opt || {}) }; if (t.checked) S.plan.opt[t.dataset.opt] = true; else delete S.plan.opt[t.dataset.opt]; savePlan(); }
+  if (t.dataset.lunchlo) { const d = S.plan.dinners.find((x) => x.id === t.dataset.lunchlo); if (d) { d.leftovers = t.checked; d.batch = null; savePlan(); } }
+});
+function setNeed(key, on) { S.plan.need = { ...(S.plan.need || {}) }; if (on) S.plan.need[key] = true; else delete S.plan.need[key]; savePlan(); }
+$('#pantry-week').addEventListener('change', (e) => { const k = e.target.dataset.need; if (k) setNeed(k, e.target.checked); });
+$('#pantry-all').addEventListener('change', (e) => { const k = e.target.dataset.pantry; if (k) saveSettings({ pantry: { [k]: e.target.checked } }); });
+$('#pantry-q').addEventListener('input', () => renderPantry());
+$('#pantry-add').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('#pantry-new').value.trim(); if (!v) return;
+  const { key, known } = resolve(v);
+  saveSettings(known ? { pantry: { [key]: true } } : { pantry: { [key]: true }, custom: { [key]: { name: v, aisle: 'other' } } });
+  $('#pantry-new').value = ''; say(`${known ? nameOf(key) : v} is in the pantry.`);
+});
+$('#list-add').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('#item-new').value.trim(); if (!v) return;
+  const { key } = resolve(v);
+  const aisle = $('#item-aisle').value || null;
+  const id = uid();
+  const body = { name: v, key, done: false, at: Date.now(), ...(aisle ? { aisle } : {}) };
+  S.items.push({ id, ...body });
+  if (aisle && !S.I[key]) saveSettings({ aisleFor: { [key]: aisle } });
+  $('#item-new').value = ''; $('#item-aisle').value = '';
+  render(); say(`Added ${v} to ${aisles().find((a) => a.id === aisleOf(key, aisle))?.label}.`);
+  write(() => db.doc('planner-items/' + id).set(body));
+});
+$('#list').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.line) {
+    const [kind, k] = [t.dataset.line.slice(0, 1), t.dataset.line.slice(2)];
+    const { out } = lines();
+    const l = out.find((x) => (kind === 'i' ? x.id === k : x.kind === 'plan' && x.key === k));
+    if (l) toggleLine(l, t.checked);
+  }
+  if (t.dataset.aisle) saveSettings({ aisleFor: { [t.dataset.aisle]: t.value } });
+});
+$('#list').addEventListener('click', (e) => {
+  const id = e.target.closest('[data-del]')?.dataset.del; if (!id) return;
+  const it = S.items.find((i) => i.id === id);
+  S.items = S.items.filter((i) => i.id !== id); render(); say(`Removed ${it?.name || 'item'}.`);
+  $('#item-new').focus();
+  write(() => db.doc('planner-items/' + id).delete());
+});
+$('#onhand-list').addEventListener('click', (e) => { const k = e.target.closest('[data-needit]')?.dataset.needit; if (k) { setNeed(k, true); say(`${nameOf(k)} added to the list.`); $('#onhand-sum').focus(); } });
+$('#order').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-move]'); if (!b) return;
+  const ids = aisles().map((a) => a.id), i = ids.indexOf(b.dataset.move), j = i + +b.dataset.d;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  saveSettings({ aisleOrder: ids });
+  const again = document.getElementById(b.id); (again && !again.disabled ? again : document.getElementById((+b.dataset.d < 0 ? 'dn-' : 'up-') + b.dataset.move))?.focus();
+});
+const help = $('#help');
+const openHelp = () => { help.showModal(); $('#help-close').focus(); };
+$('#help-open').addEventListener('click', openHelp);
+$('#help-close').addEventListener('click', () => help.close());
+help.addEventListener('close', () => { try { localStorage.setItem('planner-help-seen', '1'); } catch {} $('#help-open').focus(); });
+help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
+$('#edit-aisles').addEventListener('click', () => { S.editAisles = !S.editAisles; render(); });
+$('#clear').addEventListener('click', async () => {
+  const gone = S.items.filter((i) => i.done);
+  S.items = S.items.filter((i) => !i.done);
+  render(); say(gone.length ? `Cleared ${gone.length} checked item${gone.length > 1 ? 's' : ''} you added.` : 'Nothing to clear. Recipe items clear when you start a new week.');
+  for (const i of gone) await write(() => db.doc('planner-items/' + i.id).delete());
+});
+$('#copy').addEventListener('click', async () => {
+  const { out } = lines();
+  const txt = aisles().map((a) => { const ls = out.filter((l) => l.aisle === a.id && !l.done); return ls.length ? a.label + '\n' + ls.map((l) => '- ' + l.name + (l.amt ? ' (' + l.amt + ')' : '')).join('\n') : ''; }).filter(Boolean).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); say('List copied.'); $('#copy').textContent = 'Copied'; setTimeout(() => ($('#copy').textContent = 'Copy'), 1500); }
+  catch { say('Copy was blocked by the browser.'); }
+});
+
+// ---------- start ----------
+async function start() {
+  try {
+    const res = await fetch('recipes.json');
+    S.data = await res.json();
+  } catch { $('#sub').textContent = 'The recipe data did not load. Reload to try again.'; return; }
+  for (const r of S.data.recipes) S.R[r.slug] = r;
+  for (const i of S.data.items) S.I[i.key] = i;
+  S.phrases = S.data.items.flatMap((i) => (i.match || []).map((p) => [p, i.key])).sort((a, b) => b[0].length - a[0].length);
+  $('#all-items').innerHTML = S.data.items.filter((i) => !i.skip && !i.key.startsWith('x-')).map((i) => `<option value="${esc(i.name)}">`).join('');
+  render();
+
+  db = window.claude?.use ? await window.claude.use('db') : null;
+  if (!db) {
+    if (window.claude?.use) { showConn('Sign in to claude.ai to see and change the shared list. Changes here stay on this device.'); }
+    db = localDb();
+  }
+  const slow = setTimeout(() => showConn('The shared list can’t be reached yet. What you see may be out of date.'), 10000);
+  const ok = () => { clearTimeout(slow); if (!S.readOnly && !db.local) showConn(''); };
+  const fail = (e) => { clearTimeout(slow); if (e?.code === 'revoked') showConn('This page lost its connection to the shared list. Reload to reconnect.'); else showConn('The shared list could not load. Reload to try again.'); };
+
+  db.doc('planner/settings').onSnapshot((s) => {
+    S.settings = s.exists ? structuredClone(s.data()) : {};
+    if (!s.metadata.fromCache) { S.settingsExists = s.exists; S.settingsReady = true; ok(); }
+    else if (s.exists) S.settingsExists = true;
+    render();
+  }, fail);
+  db.doc('planner/plan').onSnapshot((s) => {
+    if (s.exists) S.plan = { dinners: [], breakfast: [], lunch: [], opt: {}, need: {}, history: [], ...structuredClone(s.data()) };
+    if (!s.metadata.fromCache) { S.planReady = true; ok(); }
+    render();
+  }, fail);
+  db.collection('planner-checks').onSnapshot((q) => { S.checks = Object.fromEntries(q.docs.map((d) => [d.id, true])); render(); }, fail);
+  db.collection('planner-items').onSnapshot((q) => { S.items = q.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0)); render(); }, fail);
+}
+start();
+let seen = true;
+try { seen = !!localStorage.getItem('planner-help-seen'); } catch {}
+if (!seen) openHelp();
+}
+</script>
+</body>
+</html>

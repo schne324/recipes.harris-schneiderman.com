@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { COURSES, CUISINES, EQUIPMENT, PROTEINS } from '../../src/content/facets';
+import { COURSES, CUISINES, EQUIPMENT, PROTEINS, ROTATIONS } from '../../src/content/facets';
 import { parseIngredients, parseSteps } from '../../src/lib/parse';
 import { parseQuantity, pluralizeUnit } from '../../src/lib/quantity';
 import { api, ApiError, type RecipeSummary } from './api';
@@ -353,6 +353,14 @@ export function RecipeForm({ slug, recipes, announce, onSaved, onDeleted, setDir
             <SelectField id="f-cuisine" label="Cuisine" value={form.cuisine} onChange={(e) => set('cuisine', e.target.value)} errors={errors}>
               <option value="">None</option>
               {Object.entries(CUISINES).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField id="f-rotation" label="Dinner planner rotation" value={form.rotation} onChange={(e) => set('rotation', e.target.value)} errors={errors}>
+              <option value="">Default (everyday for mains)</option>
+              {Object.entries(ROTATIONS).map(([k, l]) => (
                 <option key={k} value={k}>
                   {l}
                 </option>

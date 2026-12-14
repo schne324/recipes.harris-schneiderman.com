@@ -5,3 +5,4 @@ test-results
 playwright-report
 .netlify
 .DS_Store
+planner/recipes.json

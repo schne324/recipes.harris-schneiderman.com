@@ -11,15 +11,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('search filters, announces, and syncs to the URL', async ({ page }) => {
-  await page.getByLabel('Search recipes').fill('ribs');
+  await page.getByLabel('Search recipes').fill('louis');
   await expect(page.getByRole('heading', { name: 'Matching recipes' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'St. Louis Ribs' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chili', exact: true })).toBeHidden();
   await expect(page.getByRole('status')).toHaveText('1 recipe found.');
-  await expect(page).toHaveURL(/\?q=ribs/);
+  await expect(page).toHaveURL(/\?q=louis/);
 });
 
 test('facet filters: OR within a group, AND across groups; keyboard operable', async ({ page }) => {
+  const total = await page.getByRole('heading', { level: 3 }).count();
   const filters = page.locator('summary', { hasText: 'Filters' });
   await filters.focus();
   await page.keyboard.press('Enter');
@@ -27,14 +28,15 @@ test('facet filters: OR within a group, AND across groups; keyboard operable', a
   await chicken.focus();
   await page.keyboard.press('Space');
   await expect(chicken).toBeChecked();
-  const count = await page.getByRole('heading', { level: 3 }).count();
-  expect(count).toBe(5);
+  // The checkbox names its own count ("Chicken, 5 recipes"), so this holds as recipes are added.
+  const chickenCount = Number((await chicken.getAttribute('aria-label') ?? (await chicken.evaluate((el) => (el as HTMLInputElement).labels?.[0]?.textContent ?? ''))).match(/(\d+) recipes/)?.[1]);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(chickenCount);
   await page.getByRole('checkbox', { name: /^Mexican/ }).check();
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(2);
   await expect(page).toHaveURL(/protein=chicken/);
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
   await expect(page.getByRole('heading', { name: 'All recipes' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(15);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(total);
 });
 
 test('each card is one tab stop named by its title', async ({ page }) => {

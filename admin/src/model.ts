@@ -46,6 +46,7 @@ export interface FormState {
   heatMethod: string;
   heatTemp: string;
   course: string;
+  rotation: string;
   cuisine: string;
   protein: string[];
   equipment: string[];
@@ -102,6 +103,7 @@ export function emptyForm(): FormState {
     heatMethod: '',
     heatTemp: '',
     course: 'main',
+    rotation: '',
     cuisine: '',
     protein: [],
     equipment: [],
@@ -166,6 +168,7 @@ export function fromData(d: RecipeData, body: string): FormState {
     heatMethod: d.heat?.method ?? '',
     heatTemp: d.heat?.temp ?? '',
     course: d.course,
+    rotation: d.rotation ?? '',
     cuisine: d.cuisine ?? '',
     protein: d.protein ?? [],
     equipment: d.equipment ?? [],
@@ -211,6 +214,7 @@ export function toData(f: FormState): Built {
     ['heat.method', 'f-heat-method'],
     ['heat.temp', 'f-heat-temp'],
     ['course', 'f-course'],
+    ['rotation', 'f-rotation'],
     ['cuisine', 'f-cuisine'],
     ['image', 'f-image'],
     ['image.src', 'f-image'],
@@ -283,6 +287,7 @@ export function toData(f: FormState): Built {
     time: { prep: t(f.prep), cook: t(f.cook), total: f.total.trim() },
     heat: t(f.heatMethod) || t(f.heatTemp) ? { method: f.heatMethod.trim(), temp: f.heatTemp.trim() } : undefined,
     course: f.course,
+    rotation: t(f.rotation),
     cuisine: t(f.cuisine),
     protein: f.protein.length ? f.protein : undefined,
     equipment: f.equipment.length ? f.equipment : undefined,

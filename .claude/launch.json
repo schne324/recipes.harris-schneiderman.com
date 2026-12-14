@@ -36,6 +36,20 @@
       "env": {
         "ADMIN_NO_OPEN": "1"
       }
+    },
+    {
+      "name": "planner",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4330",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "planner"
+      ],
+      "port": 4330
     }
   ]
 }

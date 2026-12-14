@@ -64,6 +64,7 @@ The admin and hand editing produce the same file. Saving in the admin rewrites i
 | `time.prep`, `time.cook` | | same format |
 | `heat` | | `{ method: Bake, temp: 275F }` (a temperature can be a range `375F-400F`) |
 | `course` | ✓ | one of: main, side, sauce, rub, breakfast, dessert, drink, snack |
+| `rotation` | | dinner planner: `everyday` (default for mains), `occasional` (picked less often) or `special` (never picked at random) |
 | `cuisine` | | one of: american, bbq, italian, mexican, korean, thai, chinese, japanese, asian, greek, mediterranean, middleeastern, indian, french |
 | `protein` | | list from: beef, pork, chicken, turkey, lamb, fish, shellfish, egg, tofu, beans, vegetarian |
 | `equipment` | | list from: breville-smart-oven, pressure-cooker, slow-cooker, dutch-oven, grill, smoker, cast-iron, stand-mixer, blender, food-processor, deep-fryer |
