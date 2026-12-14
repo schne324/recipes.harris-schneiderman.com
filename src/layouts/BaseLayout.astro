@@ -35,6 +35,8 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.pn
     <meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16110d" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
@@ -55,6 +57,11 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.pn
         // One-time "make your own" notice (see ForkNotice.astro)
         if (!localStorage.getItem('fork-notice-seen')) document.documentElement.dataset.forkNotice = '1';
       } catch {}
+    </script>
+    <script is:inline>
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
     </script>
     <noscript><style>.needs-js { display: none !important; }</style></noscript>
     <slot name="head" />
