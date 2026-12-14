@@ -8,9 +8,7 @@ cuisine: middleeastern
 protein: [ beef ]
 equipment: [ food-processor, grill ]
 keywords: [ kafta, kofta, kebab, skewers, lebanese, seven spice, make-ahead, freezer-friendly ]
-source:
-  name: Feel Good Foodie
-  url: https://feelgoodfoodie.net/recipe/beef-kafta/#wprm-recipe-container-6559
+source: { name: Feel Good Foodie, url: https://feelgoodfoodie.net/recipe/beef-kafta/#wprm-recipe-container-6559 }
 added: 2026-12-13
 ingredients:
   - { qty: 1/4, unit: cup, item: fresh parsley }
@@ -39,6 +37,7 @@ steps:
   - title: Serve.
     text: Serve hot from the grill with your favorite sides.
 ---
+
 **Spice swap:** a premixed kafta spice blend can stand in for all the individual spices; use about 1 1/2 tbsp. Look for seven spice at Middle Eastern markets or in the international aisle.
 
 **Storage:** keep leftovers in an airtight container in the fridge for 3-4 days, or freeze for up to 3 months.

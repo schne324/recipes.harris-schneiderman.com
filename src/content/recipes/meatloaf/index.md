@@ -8,9 +8,7 @@ course: main
 cuisine: american
 protein: [ beef ]
 keywords: [ meatloaf, glaze, comfort food, ketchup ]
-source:
-  name: Natasha's Kitchen
-  url: https://natashaskitchen.com/meatloaf-recipe/
+source: { name: Natasha's Kitchen, url: https://natashaskitchen.com/meatloaf-recipe/ }
 added: 2026-12-13
 ingredients:
   - group: For the meatloaf
@@ -57,6 +55,7 @@ steps:
     text: Let the meatloaf rest 10-15 minutes so it slices cleanly.
     timer: { duration: 10m, label: Rest }
 ---
+
 **Meat swaps:** replace up to half the beef with ground turkey, chicken or pork, or Italian sausage. If you use poultry, bake to 165F.
 
 **Loaf pan:** line the pan with parchment, press the mixture in gently and bake at 375F instead of 350F; it takes longer to cook through in a pan.

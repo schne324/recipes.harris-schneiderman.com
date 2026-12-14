@@ -8,9 +8,7 @@ course: main
 protein: [ beef ]
 equipment: [ slow-cooker ]
 keywords: [ short ribs, crockpot, braise, red wine, gravy, comfort food ]
-source:
-  name: Kitchen Sanctuary
-  url: https://www.kitchensanctuary.com/crockpot-beef-short-ribs-with-rich-gravy/
+source: { name: Kitchen Sanctuary, url: https://www.kitchensanctuary.com/crockpot-beef-short-ribs-with-rich-gravy/ }
 added: 2026-12-13
 ingredients:
   - group: For the short ribs
@@ -62,6 +60,7 @@ steps:
   - title: Serve.
     text: Set a short rib on a mound of mashed potatoes, spoon the carrots and celery alongside, and pour gravy over the top. Serve with steamed greens.
 ---
+
 **Carrots and celery:** these aren't in the original recipe; they're how we make it. They go into the slow cooker raw, in big chunks, and come out soft and full of flavor after the long braise.
 
 **Stock:** water with 3 beef stock cubes works fine in place of boxed stock.

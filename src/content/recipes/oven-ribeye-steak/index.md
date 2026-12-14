@@ -9,9 +9,7 @@ cuisine: american
 protein: [ beef ]
 equipment: [ cast-iron ]
 keywords: [ steak, ribeye, pan-seared, date night ]
-source:
-  name: Amanda Cooks & Styles
-  url: https://amandacooksandstyles.com/oven-ribeye-steak/#recipe
+source: { name: Amanda Cooks & Styles, url: https://amandacooksandstyles.com/oven-ribeye-steak/#recipe }
 added: 2026-12-13
 ingredients:
   - { qty: 2, item: bone-in ribeye steaks, note: "about 1 1/2 inches thick, roughly 1 lb each" }
@@ -44,6 +42,7 @@ steps:
     text: Let the steaks rest 5 minutes, then slice and serve with your favorite sides.
     timer: { duration: 5m, label: Rest }
 ---
+
 **Doneness:** this version pulls the steaks at 130F so they coast up to medium during the rest. Pull at 125F for medium-rare, or around 140F for medium-well.
 
 **Timing:** the 30-minute tempering and 5-minute rest aren't included in the total time.
