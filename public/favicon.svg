@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#b03a17"/><text x="32" y="46" font-family="Georgia,serif" font-weight="900" font-size="40" text-anchor="middle" fill="#fff8f0">H</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fbf5ec"/><g transform="translate(13.75 7.00) scale(0.5000)">
+  <rect x="14" y="48.7" width="43" height="9.3" fill="#b03a17"/>
+  <g fill="#2b2420">
+    <!-- fork: four tines, rounded head, tapering neck, flared handle -->
+    <rect x="0" y="0" width="3.6" height="30" rx="1.8"/>
+    <rect x="5.8" y="0" width="3.6" height="30" rx="1.8"/>
+    <rect x="11.6" y="0" width="3.6" height="30" rx="1.8"/>
+    <rect x="17.4" y="0" width="3.6" height="30" rx="1.8"/>
+    <path d="M0 22H21V28C21 35 17.5 37.5 15.2 39.5C13.8 41 14.5 43 14.5 47L16 98Q16 100 14 100H7Q5 100 5 98L6.5 47C6.5 43 7.2 41 5.8 39.5C3.5 37.5 0 35 0 28Z"/>
+    <!-- knife: curved blade, a gap at the bolster, then the handle -->
+    <path transform="translate(56.6 0)" d="M0 0C9 4 16.4 22 16.4 50V56.4C14 56.4 12.5 57.2 11.5 58.2H0Z"/>
+    <path transform="translate(56.6 0)" d="M0 63.6H9.8V98Q9.8 100 7.8 100H2Q0 100 0 98Z"/>
+  </g></g></svg>

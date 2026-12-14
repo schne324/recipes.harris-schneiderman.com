@@ -1,6 +1,6 @@
 // Service worker: makes recipes available offline (handy in a kitchen with bad wifi).
 // Bump VERSION to force clients to drop old caches.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 
